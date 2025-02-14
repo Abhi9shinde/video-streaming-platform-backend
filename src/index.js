@@ -5,6 +5,8 @@ import dotenv from "dotenv";
 
 dotenv.config({ path: "./env" });
 
+connectDB();
+
 // THIS IS ONE APPROACH TO CONNECT TO DATABASE BUT IT MAKES THE CODE CROWDED AND HARD TO READ
 // import express from "express";
 // const app = express();
