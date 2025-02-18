@@ -18,7 +18,8 @@ const registerUser = asyncHandler(async (req, res) => {
 
   //STEP 1
   const { username, fullname, email, password } = req.body;
-  console.log(username, fullname, email, password);
+
+  //   console.log(username, fullname, email, password);
 
   //STEP 2
   if (
@@ -30,7 +31,7 @@ const registerUser = asyncHandler(async (req, res) => {
   }
 
   //STEP 3
-  const existingUser = User.findOne({
+  const existingUser = await User.findOne({
     $or: [{ username }, { email }],
   });
   if (existingUser) {
@@ -39,7 +40,16 @@ const registerUser = asyncHandler(async (req, res) => {
 
   //STEP 4
   const avatarLocalPath = req.files?.avatar[0]?.path;
-  const coverImageLocalPath = req.files?.coverImage[0]?.path;
+  //   const coverImageLocalPath = req.files?.coverImage[0]?.path;
+  let coverImageLocalPath;
+  if (
+    req.files &&
+    Array.isArray(req.files.coverImage) &&
+    req.files.coverImage.length > 0
+  ) {
+    coverImageLocalPath = req.files.coverImage[0].path;
+  }
+
   if (!avatarLocalPath) {
     throw new ApiError(400, "Avatar is required");
   }
@@ -60,6 +70,7 @@ const registerUser = asyncHandler(async (req, res) => {
     avatar: avatar.url,
     coverImage: coverImage?.url || null,
     email,
+    password,
   });
   const createdUser = await User.findById(user._id).select(
     //STEP 7 and 8
