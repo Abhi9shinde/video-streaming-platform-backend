@@ -4,7 +4,7 @@ const asyncHandler = (requestHandler) => {
   };
 };
 
-export default asyncHandler;
+export { asyncHandler };
 
 // // it can also be written as using try and catch block and above given is using promise
 
