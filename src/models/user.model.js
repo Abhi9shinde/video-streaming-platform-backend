@@ -55,7 +55,7 @@ const userSchema = new Schema(
 userSchema.pre("save", async function (next) {
   // here arrow function is not used because we need to use 'this' keyword
   if (!this.isModified("password")) return; // if password is not modified, then skip this block
-  this.password = bcrypt.hash(this.password, 10);
+  this.password = await bcrypt.hash(this.password, 10);
   next();
 });
 

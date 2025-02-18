@@ -16,20 +16,11 @@ const uploadOnCloudinary = async (localFilePath) => {
     });
     //FILE UPLOADED SUCCESSFULLY
     console.log(response.url);
+    fs.unlinkSync(localFilePath);
     return response;
   } catch (error) {
     fs.unlinkSync(localFilePath); //remove the locally saved temp file as upload failed
+    return null;
   }
 };
-await cloudinary.uploader
-  .upload(
-    "https://res.cloudinary.com/demo/image/upload/getting-started/shoes.jpg",
-    {
-      public_id: "shoes",
-    }
-  )
-  .catch((error) => {
-    console.log(error);
-  });
-
 export { uploadOnCloudinary };
