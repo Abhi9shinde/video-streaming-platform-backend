@@ -110,8 +110,9 @@ const loginUser = asyncHandler(async (req, res) => {
 
   //STEP 1
   const { email, username, password } = req.body;
+  console.log(req.body);
   //Valid check
-  if (!username || !email) {
+  if (!username && !email) {
     throw new ApiError(400, "Username or email field required");
   }
   //STEP 3
