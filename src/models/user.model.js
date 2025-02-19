@@ -86,4 +86,9 @@ userSchema.methods.generateRefreshToken = function () {
   );
 };
 
+//diff between access and refresh tokens:
+//1.Access token are short lived and refresh token are long lived
+//As long as you have access token you/user can access resources
+//Remember when you login to your leetcode account after some days you are automatically logged out this is due to expiry of refresh token
+
 export const User = mongoose.model("User", userSchema);

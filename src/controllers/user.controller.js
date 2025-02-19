@@ -4,6 +4,21 @@ import { User } from "../models/user.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
+const generateAccessAndRefreshToken = async (userId) => {
+  try {
+    const user = await User.findById(userId);
+    const accessToken = user.generateAccessToken();
+    const refreshToken = user.generateRefreshToken();
+
+    user.refreshToken = refreshToken;
+    await user.save({ validateBeforeSave: false }); //this valid... is used because while saving as we have written in our user.model that password etc are required compulsorily but here we are only giving refreshToken so...
+
+    return { accessToken, refreshToken };
+  } catch (error) {
+    throw new ApiError(500, "Something went wrong");
+  }
+};
+
 const registerUser = asyncHandler(async (req, res) => {
   //1.get user detail from frontend
   //2.validation - not empty
@@ -85,4 +100,62 @@ const registerUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, "User created", createdUser));
 });
 
-export { registerUser };
+const loginUser = asyncHandler(async (req, res) => {
+  //1.take data from req.body
+  //2.username or email based login
+  //3.Find user if exists
+  //4.If available check password
+  //5.if password checked then generate access and refresh token, here refresh token is saved in database and in user where as access token is only saved with user
+  //6.send secure cookies
+
+  //STEP 1
+  const { email, username, password } = req.body;
+  //Valid check
+  if (!username || !email) {
+    throw new ApiError(400, "Username or email field required");
+  }
+  //STEP 3
+  const user = await User.findOne({
+    $or: [{ email }, { username }],
+  });
+
+  if (!user) {
+    throw new ApiError(404, "User does not exist");
+  }
+
+  //STEP 4
+  const isPasswordValid = await user.isPassowrdCorrect(password);
+  if (!isPasswordValid) {
+    throw new ApiError(401, "Invalid credentials");
+  }
+
+  //STEP 5
+  const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
+    user._id
+  );
+
+  const loggedInUser = await User.findById(user._id).select(
+    "-password -refreshToken"
+  );
+
+  //sending cookies
+  const options = {
+    httpOnly: true,
+    secure: true,
+  };
+
+  return res
+    .status(200)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", refreshToken, options)
+    .json(
+      new ApiResponse(200, "User logged in successfully", {
+        user: loggedInUser,
+        accessToken,
+        refreshToken,
+      })
+    );
+});
+
+const logOutUser = asyncHandler(async (req, res) => {});
+export { registerUser, loginUser };
