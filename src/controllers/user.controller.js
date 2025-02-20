@@ -4,7 +4,7 @@ import { User } from "../models/user.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from "jsonwebtoken";
-import mongoose from "mongoose";
+import mongoose, { ObjectId } from "mongoose";
 
 const generateAccessAndRefreshToken = async (userId) => {
   try {
@@ -234,7 +234,7 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
   //As to change the password user is already logged in and due to auth middleware we have userDetail in req
   const user = await User.findById(req.user?._id);
   const isPasswordCorrect = await user.isPassowrdCorrect(oldPassword);
-  if (!isPassowrdCorrect) {
+  if (!isPasswordCorrect) {
     throw new ApiError(400, "Invalid User Credentials");
   }
 
@@ -253,7 +253,7 @@ const getCurrentUser = asyncHandler(async (req, res) => {
 const updateAccountDetail = asyncHandler(async (req, res) => {
   const { fullname, email } = req.body; //just testing using two fields
 
-  if (!fullname || !email) {
+  if (!fullname && !email) {
     throw new ApiError(400, "All fields required");
   }
 
@@ -397,7 +397,7 @@ const getWatchHistory = asyncHandler(async (req, res) => {
   const user = await User.aggregate([
     {
       $match: {
-        _id: new mongoose.Types.ObjectId(req.user._id), //here we cant directly pass req.user.id
+        _id: req.user._id, //here we cant directly pass req.user.id
       },
     },
     {
